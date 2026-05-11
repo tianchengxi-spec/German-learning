@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>德语学习平台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e4ecf7 100%);
+    min-height: 100vh;
+    color: #2c3e50;
+  }
+  header {
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    padding: 16px 32px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  header h1 { justify-self: start; }
+  header nav { justify-self: end; }
+  header .timer-wrap { justify-self: center; }
+  header h1 {
+    font-size: 22px;
+    color: #2c3e50;
+  }
+  header nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header nav button {
+    background: none;
+    border: none;
+    color: #555;
+    cursor: pointer;
+    font-size: 15px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  header nav button:hover { background: #eef2f7; color: #2c3e50; }
+  header nav button.active { background: #4a6cf7; color: #fff; }
+
+  /* Timer in nav */
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f3f4f6;
+    border-radius: 999px;
+    padding: 4px 6px 4px 14px;
+    margin-left: 8px;
+  }
+  .timer-display {
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 16px;
+    font-weight: 600;
+    color: #2c3e50;
+    min-width: 56px;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+  .timer-display.running { color: #10b981; }
+  .timer-btn {
+    border: none;
+    border-radius: 999px;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .timer-btn.start { background: #10b981; color: #fff; }
+  .timer-btn.start:hover { background: #059669; }
+  .timer-btn.stop { background: #ef4444; color: #fff; }
+  .timer-btn.stop:hover { background: #dc2626; }
+  .timer-btn.reset { background: #e5e7eb; color: #4b5563; }
+  .timer-btn.reset:hover { background: #d1d5db; }
+
+  main {
+    max-width: 960px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+
+  /* Home page */
+  .hero { text-align: center; margin-bottom: 50px; }
+  .hero h2 { font-size: 32px; margin-bottom: 12px; }
+  .hero p { color: #6b7280; font-size: 16px; }
+
+  .entrances {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 36px 28px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    text-align: center;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  }
+  .card .icon { font-size: 48px; margin-bottom: 16px; }
+  .card h3 { font-size: 22px; margin-bottom: 10px; color: #2c3e50; }
+  .card p { color: #6b7280; font-size: 14px; line-height: 1.6; }
+
+  /* Group selector */
+  .section-title {
+    font-size: 24px;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .group-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+  .group-btn {
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .group-btn:hover {
+    border-color: #4a6cf7;
+    transform: translateY(-2px);
+  }
+  .group-btn .group-num {
+    font-weight: bold;
+    color: #4a6cf7;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  .group-btn .group-words {
+    font-size: 13px;
+    color: #6b7280;
+    line-height: 1.5;
+  }
+
+  .back-btn {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    color: #555;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 20px;
+    font-size: 14px;
+  }
+  .back-btn:hover { background: #f3f4f6; }
+
+  /* Carousel (video player) */
+  .video-stage {
+    background: #1a1d2e;
+    border-radius: 16px;
+    padding: 60px 40px;
+    text-align: center;
+    color: #fff;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  }
+  .video-stage .german-word {
+    font-size: 64px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    letter-spacing: 2px;
+  }
+  .video-stage .chinese-meaning {
+    font-size: 32px;
+    color: #a5b4fc;
+  }
+  .video-stage .progress-dots {
+    margin-top: 40px;
+    display: flex;
+    gap: 10px;
+  }
+  .progress-dots .dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: #3f4257;
+    transition: all 0.3s;
+  }
+  .progress-dots .dot.active {
+    background: #4a6cf7;
+    transform: scale(1.3);
+  }
+  .video-controls {
+    text-align: center;
+    margin-top: 20px;
+  }
+  .video-controls button {
+    background: #4a6cf7;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 0 6px;
+    font-size: 14px;
+  }
+  .video-controls button:hover { background: #3b56d6; }
+  .video-controls button.secondary { background: #6b7280; }
+  .video-controls button.secondary:hover { background: #4b5563; }
+
+  /* Test - Duolingo style tap-matching */
+  .test-area {
+    background: #fff;
+    border-radius: 14px;
+    padding: 30px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .test-instruction {
+    color: #6b7280;
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: 15px;
+  }
+  .test-stats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 20px;
+    color: #6b7280;
+    font-size: 14px;
+  }
+  .test-stats span strong { color: #2c3e50; font-weight: 600; }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .match-tile {
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-bottom: 4px solid #d1d5db;
+    border-radius: 14px;
+    padding: 18px 16px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 20px;
+    font-weight: 500;
+    color: #2c3e50;
+    user-select: none;
+    transition: transform 0.08s, background 0.15s, border-color 0.15s, color 0.15s;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.3;
+  }
+  .match-tile:hover {
+    border-color: #4a6cf7;
+  }
+  .match-tile:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+  .match-tile.selected {
+    background: #dbeafe;
+    border-color: #4a6cf7;
+    border-bottom-color: #3b56d6;
+    color: #1e40af;
+  }
+  .match-tile.paired {
+    background: var(--pair-bg, #f3f4f6);
+    border-color: var(--pair-border, #9ca3af);
+    border-bottom-color: var(--pair-border-dark, #6b7280);
+    color: var(--pair-text, #1f2937);
+    position: relative;
+  }
+  .match-tile.paired::after {
+    content: attr(data-pair-num);
+    position: absolute;
+    top: 4px;
+    right: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--pair-border-dark, #6b7280);
+    background: rgba(255,255,255,0.7);
+    border-radius: 999px;
+    padding: 1px 6px;
+    line-height: 1.4;
+  }
+  .match-tile.correct {
+    background: #d1fae5 !important;
+    border-color: #10b981 !important;
+    border-bottom-color: #059669 !important;
+    color: #065f46 !important;
+    cursor: default;
+    pointer-events: none;
+    animation: pop 0.3s ease;
+  }
+  .match-tile.wrong {
+    background: #fee2e2 !important;
+    border-color: #ef4444 !important;
+    border-bottom-color: #dc2626 !important;
+    color: #991b1b !important;
+    animation: shake 0.4s ease;
+    pointer-events: none;
+  }
+  .match-tile.locked { pointer-events: none; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .test-footer {
+    margin-top: 24px;
+    text-align: center;
+  }
+  .test-footer button {
+    background: #6b7280;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 0 6px;
+  }
+  .test-footer button:hover { background: #4b5563; }
+  .test-footer button.primary { background: #4a6cf7; }
+  .test-footer button.primary:hover { background: #3b56d6; }
+  .test-footer button:disabled {
+    background: #d1d5db;
+    color: #9ca3af;
+    cursor: not-allowed;
+  }
+  .test-footer button:disabled:hover { background: #d1d5db; }
+
+  .result {
+    margin-top: 24px;
+    text-align: center;
+    padding: 24px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+    border: 2px solid #10b981;
+  }
+  .result.notperfect {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+  }
+  .result .score {
+    font-size: 42px;
+    font-weight: bold;
+    color: #10b981;
+    margin-bottom: 8px;
+  }
+  .result.notperfect .score { color: #f59e0b; }
+  .result .accuracy {
+    color: #4b5563;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .result .meta {
+    color: #6b7280;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .result .restart {
+    margin-top: 8px;
+    background: #4a6cf7;
+    color: #fff;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .result .restart:hover { background: #3b56d6; }
+
+  /* Spelling */
+  .spell-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 36px 30px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    text-align: center;
+  }
+  .spell-progress {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .spell-prompt-label {
+    color: #9ca3af;
+    font-size: 13px;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .spell-chinese {
+    font-size: 44px;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .spell-input {
+    width: 100%;
+    max-width: 380px;
+    padding: 14px 18px;
+    font-size: 22px;
+    border: 2px solid #d1d5db;
+    border-radius: 10px;
+    outline: none;
+    text-align: center;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .spell-input:focus { border-color: #4a6cf7; }
+  .spell-input.correct {
+    border-color: #10b981;
+    background: #ecfdf5;
+    color: #065f46;
+  }
+  .spell-input.wrong {
+    border-color: #ef4444;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+  .choice-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .choice-btn {
+    background: #fff;
+    border: 2px solid #e5e7eb;
+    border-bottom: 4px solid #d1d5db;
+    border-radius: 12px;
+    padding: 16px 14px;
+    font-size: 18px;
+    font-weight: 500;
+    color: #2c3e50;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.08s, border-color 0.15s, background 0.15s;
+  }
+  .choice-btn:hover { border-color: #4a6cf7; }
+  .choice-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .choice-btn.correct {
+    background: #d1fae5;
+    border-color: #10b981;
+    border-bottom-color: #059669;
+    color: #065f46;
+  }
+  .choice-btn.wrong {
+    background: #fee2e2;
+    border-color: #ef4444;
+    border-bottom-color: #dc2626;
+    color: #991b1b;
+  }
+  .choice-btn:disabled { cursor: default; }
+  .spell-feedback {
+    margin-top: 18px;
+    min-height: 24px;
+    font-size: 15px;
+  }
+  .spell-feedback.correct { color: #10b981; font-weight: 600; }
+  .spell-feedback.wrong { color: #ef4444; }
+  .spell-feedback .answer { color: #2c3e50; font-weight: 600; }
+  .spell-actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .spell-actions button {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 22px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .spell-actions button.primary { background: #4a6cf7; color: #fff; }
+  .spell-actions button.primary:hover { background: #3b56d6; }
+  .spell-actions button.primary:disabled { background: #d1d5db; color: #9ca3af; cursor: not-allowed; }
+  .spell-actions button.secondary { background: #6b7280; color: #fff; }
+  .spell-actions button.secondary:hover { background: #4b5563; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    header { padding: 12px 16px; }
+    header h1 { font-size: 18px; }
+    .match-tile { font-size: 17px; padding: 14px 10px; }
+    .video-stage .german-word { font-size: 44px; }
+    .video-stage .chinese-meaning { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🇩🇪 德语学习平台</h1>
+  <div class="timer-wrap">
+    <div class="timer-box" title="计时器">
+      <span class="timer-display" id="timer-display">00:00</span>
+      <button class="timer-btn start" id="timer-toggle" title="开始/暂停">▶</button>
+      <button class="timer-btn reset" id="timer-reset" title="重置">⟲</button>
+    </div>
+  </div>
+  <nav>
+    <button id="nav-home" class="active">首页</button>
+    <button id="nav-class">在线课程</button>
+    <button id="nav-test">在线测试</button>
+    <button id="nav-spell">选择题</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Home -->
+  <section id="page-home">
+    <div class="hero">
+      <h2>欢迎来到德语单词学习平台</h2>
+      <p>专为中国学生打造的德语单词速学工具，包含 6 组共 42 个常用单词</p>
+    </div>
+    <div class="entrances">
+      <div class="card" id="enter-class">
+        <div class="icon">🎬</div>
+        <h3>在线课程视频</h3>
+        <p>选择一组单词，自动播放每个单词及其中文释义，沉浸式学习</p>
+      </div>
+      <div class="card" id="enter-test">
+        <div class="icon">📝</div>
+        <h3>在线测试</h3>
+        <p>选择一组单词，点击配对德语与中文释义，自动评分</p>
+      </div>
+      <div class="card" id="enter-spell">
+        <div class="icon">🎯</div>
+        <h3>选择题练习</h3>
+        <p>选择一组单词，系统随机抽一个德语单词，从五个中文释义中选出正确答案</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Choice group select -->
+  <section id="page-spell-select" class="hidden">
+    <button class="back-btn" data-back="home">← 返回首页</button>
+    <h2 class="section-title">🎯 选择题练习 — 选择单词组</h2>
+    <div class="group-list" id="spell-group-list"></div>
+  </section>
+
+  <!-- Choice exercise -->
+  <section id="page-spell-exercise" class="hidden">
+    <button class="back-btn" data-back="spell-select">← 重新选择</button>
+    <h2 class="section-title" id="spell-title"></h2>
+    <div class="spell-card">
+      <div class="spell-prompt-label">请选择下列德语单词对应的中文释义</div>
+      <div class="spell-chinese" id="spell-german">—</div>
+      <div class="choice-list" id="choice-list"></div>
+      <div class="spell-feedback" id="spell-feedback"></div>
+    </div>
+  </section>
+
+  <!-- Class group select -->
+  <section id="page-class-select" class="hidden">
+    <button class="back-btn" data-back="home">← 返回首页</button>
+    <h2 class="section-title">📺 在线课程 — 选择单词组</h2>
+    <div class="group-list" id="class-group-list"></div>
+  </section>
+
+  <!-- Class video player -->
+  <section id="page-class-play" class="hidden">
+    <button class="back-btn" data-back="class-select">← 重新选择</button>
+    <h2 class="section-title" id="class-play-title"></h2>
+    <div class="video-stage">
+      <div class="german-word" id="carousel-word">—</div>
+      <div class="chinese-meaning" id="carousel-meaning">—</div>
+      <div class="progress-dots" id="progress-dots"></div>
+    </div>
+    <div class="video-controls">
+      <button id="btn-play-pause">⏸ 暂停</button>
+      <button id="btn-restart" class="secondary">⟲ 重播</button>
+    </div>
+  </section>
+
+  <!-- Test group select -->
+  <section id="page-test-select" class="hidden">
+    <button class="back-btn" data-back="home">← 返回首页</button>
+    <h2 class="section-title">📝 在线测试 — 选择单词组</h2>
+    <div class="group-list" id="test-group-list"></div>
+  </section>
+
+  <!-- Test exercise (Duolingo-style) -->
+  <section id="page-test-exercise" class="hidden">
+    <button class="back-btn" data-back="test-select">← 重新选择</button>
+    <h2 class="section-title" id="test-title"></h2>
+    <div class="test-area">
+      <p class="test-instruction">点击一个德语单词，再点击它对应的中文释义完成配对（配对仅作标记，提交后才会评分）。再次点击已配对的单词可以解除配对。</p>
+      <div class="test-stats">
+        <span>已配对 <strong id="stat-matched">0</strong> / <strong id="stat-total">5</strong></span>
+      </div>
+      <div class="match-grid" id="match-grid"></div>
+      <div class="test-footer">
+        <button id="submit-test" class="primary" disabled>提交答案</button>
+        <button id="reset-test">重新打乱</button>
+      </div>
+      <div class="result hidden" id="test-result"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const groups = [
+    { id: 1, words: [
+      { de: "Wand", zh: "墙壁" },
+      { de: "Rock", zh: "裙子" },
+      { de: "Saft", zh: "果汁" },
+      { de: "Nagel", zh: "钉子" },
+      { de: "Knopf", zh: "纽扣" },
+      { de: "Kissen", zh: "枕头" },
+      { de: "Gelenk", zh: "关节" }
+    ]},
+    { id: 2, words: [
+      { de: "Topf", zh: "锅具" },
+      { de: "Dorf", zh: "村庄" },
+      { de: "Holz", zh: "木头" },
+      { de: "Gabel", zh: "叉子" },
+      { de: "Faden", zh: "细线" },
+      { de: "Schere", zh: "剪刀" },
+      { de: "Himmel", zh: "天空" }
+    ]},
+    { id: 3, words: [
+      { de: "Seil", zh: "绳子" },
+      { de: "Bild", zh: "图片" },
+      { de: "Geld", zh: "金钱" },
+      { de: "Decke", zh: "毯子" },
+      { de: "Eimer", zh: "水桶" },
+      { de: "Schirm", zh: "雨伞" },
+      { de: "Mantel", zh: "大衣" }
+    ]},
+    { id: 4, words: [
+      { de: "Zelt", zh: "帐篷" },
+      { de: "Tuch", zh: "布料" },
+      { de: "Korb", zh: "篮子" },
+      { de: "Gleis", zh: "轨道" },
+      { de: "Vogel", zh: "小鸟" },
+      { de: "Messer", zh: "刀具" },
+      { de: "Tasche", zh: "包包" }
+    ]},
+    { id: 5, words: [
+      { de: "Berg", zh: "高山" },
+      { de: "Herd", zh: "炉灶" },
+      { de: "Hals", zh: "脖子" },
+      { de: "Pfeil", zh: "箭矢" },
+      { de: "Rauch", zh: "烟雾" },
+      { de: "Kasten", zh: "箱子" },
+      { de: "Leiter", zh: "梯子" }
+    ]},
+    { id: 6, words: [
+      { de: "Zaun", zh: "栅栏" },
+      { de: "Dach", zh: "屋顶" },
+      { de: "Kopf", zh: "头部" },
+      { de: "Bogen", zh: "弓箭" },
+      { de: "Kette", zh: "链条" },
+      { de: "Teller", zh: "盘子" },
+      { de: "Koffer", zh: "行李箱" }
+    ]}
+  ];
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ----- Timer -----
+  let timerSeconds = 0;
+  let timerInterval = null;
+  let timerRunning = false;
+  const timerDisplay = document.getElementById("timer-display");
+  const timerToggle = document.getElementById("timer-toggle");
+  const timerReset = document.getElementById("timer-reset");
+
+  function fmtTime(s) {
+    const m = Math.floor(s / 60).toString().padStart(2, "0");
+    const ss = (s % 60).toString().padStart(2, "0");
+    return `${m}:${ss}`;
+  }
+  function renderTimer() {
+    timerDisplay.textContent = fmtTime(timerSeconds);
+    timerDisplay.classList.toggle("running", timerRunning);
+    if (timerRunning) {
+      timerToggle.textContent = "⏸";
+      timerToggle.classList.remove("start");
+      timerToggle.classList.add("stop");
+      timerToggle.title = "暂停";
+    } else {
+      timerToggle.textContent = "▶";
+      timerToggle.classList.remove("stop");
+      timerToggle.classList.add("start");
+      timerToggle.title = "开始";
+    }
+  }
+  function startTimer() {
+    if (timerRunning) return;
+    timerRunning = true;
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      renderTimer();
+    }, 1000);
+    renderTimer();
+  }
+  function stopTimer() {
+    if (!timerRunning) return;
+    timerRunning = false;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    renderTimer();
+  }
+  function resetTimer() {
+    stopTimer();
+    timerSeconds = 0;
+    renderTimer();
+  }
+  timerToggle.onclick = () => { timerRunning ? stopTimer() : startTimer(); };
+  timerReset.onclick = resetTimer;
+  renderTimer();
+
+  // ----- Page navigation -----
+  const pages = ["home", "class-select", "class-play", "test-select", "test-exercise", "spell-select", "spell-exercise"];
+  function showPage(name) {
+    pages.forEach(p => {
+      document.getElementById("page-" + p).classList.toggle("hidden", p !== name);
+    });
+    document.getElementById("nav-home").classList.toggle("active", name === "home");
+    document.getElementById("nav-class").classList.toggle("active", name === "class-select" || name === "class-play");
+    document.getElementById("nav-test").classList.toggle("active", name === "test-select" || name === "test-exercise");
+    document.getElementById("nav-spell").classList.toggle("active", name === "spell-select" || name === "spell-exercise");
+    if (name !== "class-play") stopCarousel();
+  }
+
+  document.getElementById("nav-home").onclick = () => showPage("home");
+  document.getElementById("nav-class").onclick = () => { renderGroupList("class-group-list", openClass); showPage("class-select"); };
+  document.getElementById("nav-test").onclick = () => { renderGroupList("test-group-list", openTest); showPage("test-select"); };
+  document.getElementById("nav-spell").onclick = () => { renderGroupList("spell-group-list", openSpell); showPage("spell-select"); };
+  document.getElementById("enter-class").onclick = () => { renderGroupList("class-group-list", openClass); showPage("class-select"); };
+  document.getElementById("enter-test").onclick = () => { renderGroupList("test-group-list", openTest); showPage("test-select"); };
+  document.getElementById("enter-spell").onclick = () => { renderGroupList("spell-group-list", openSpell); showPage("spell-select"); };
+
+  document.querySelectorAll("[data-back]").forEach(btn => {
+    btn.onclick = () => showPage(btn.dataset.back);
+  });
+
+  function renderGroupList(containerId, onPick) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = "";
+    groups.forEach(g => {
+      const btn = document.createElement("div");
+      btn.className = "group-btn";
+      btn.innerHTML = `
+        <div class="group-num">第 ${g.id} 组</div>
+        <div class="group-words">${g.words.map(w => w.de).join(" · ")}</div>
+        <div class="group-words" style="margin-top:4px; color:#9ca3af;">${g.words.map(w => w.zh).join(" · ")}</div>
+      `;
+      btn.onclick = () => onPick(g);
+      container.appendChild(btn);
+    });
+  }
+
+  // ----- Carousel (Online class) -----
+  let carouselTimer = null;
+  let carouselIndex = 0;
+  let carouselGroup = null;
+  let carouselPlaying = false;
+  const SLIDE_MS = 2500;
+
+  function openClass(group) {
+    carouselGroup = group;
+    carouselIndex = 0;
+    document.getElementById("class-play-title").textContent = `第 ${group.id} 组 — 自动播放中`;
+    const dots = document.getElementById("progress-dots");
+    dots.innerHTML = "";
+    group.words.forEach(() => {
+      const d = document.createElement("div");
+      d.className = "dot";
+      dots.appendChild(d);
+    });
+    showPage("class-play");
+    renderSlide();
+    startCarousel();
+  }
+
+  function renderSlide() {
+    const w = carouselGroup.words[carouselIndex];
+    document.getElementById("carousel-word").textContent = w.de;
+    document.getElementById("carousel-meaning").textContent = w.zh;
+    document.querySelectorAll("#progress-dots .dot").forEach((d, i) => {
+      d.classList.toggle("active", i === carouselIndex);
+    });
+  }
+
+  function startCarousel() {
+    carouselPlaying = true;
+    document.getElementById("btn-play-pause").textContent = "⏸ 暂停";
+    if (carouselTimer) clearInterval(carouselTimer);
+    carouselTimer = setInterval(() => {
+      carouselIndex = (carouselIndex + 1) % carouselGroup.words.length;
+      renderSlide();
+    }, SLIDE_MS);
+  }
+
+  function stopCarousel() {
+    carouselPlaying = false;
+    if (carouselTimer) { clearInterval(carouselTimer); carouselTimer = null; }
+  }
+
+  document.getElementById("btn-play-pause").onclick = () => {
+    if (carouselPlaying) {
+      stopCarousel();
+      document.getElementById("btn-play-pause").textContent = "▶ 播放";
+    } else {
+      startCarousel();
+    }
+  };
+  document.getElementById("btn-restart").onclick = () => {
+    if (!carouselGroup) return;
+    carouselIndex = 0;
+    renderSlide();
+    startCarousel();
+  };
+
+  // ----- Test (Duolingo-style tap matching, evaluated on submit) -----
+  const PAIR_PALETTE = [
+    { bg: "#fef3c7", border: "#f59e0b", borderDark: "#d97706", text: "#78350f" },
+    { bg: "#dbeafe", border: "#3b82f6", borderDark: "#2563eb", text: "#1e3a8a" },
+    { bg: "#fce7f3", border: "#ec4899", borderDark: "#db2777", text: "#831843" },
+    { bg: "#ede9fe", border: "#8b5cf6", borderDark: "#7c3aed", text: "#4c1d95" },
+    { bg: "#ffedd5", border: "#f97316", borderDark: "#ea580c", text: "#7c2d12" },
+    { bg: "#cffafe", border: "#06b6d4", borderDark: "#0891b2", text: "#164e63" },
+    { bg: "#fae8ff", border: "#a855f7", borderDark: "#9333ea", text: "#581c87" }
+  ];
+
+  let testGroup = null;
+  let selectedTile = null;
+  let pairs = []; // { de: tileEl, zh: tileEl, paletteIndex }
+  let usedPaletteIndices = new Set();
+  let testSubmitted = false;
+
+  function openTest(group) {
+    testGroup = group;
+    selectedTile = null;
+    pairs = [];
+    usedPaletteIndices = new Set();
+    testSubmitted = false;
+
+    document.getElementById("test-title").textContent = `第 ${group.id} 组 — 配对测试`;
+    document.getElementById("stat-matched").textContent = "0";
+    document.getElementById("stat-total").textContent = group.words.length;
+
+    const grid = document.getElementById("match-grid");
+    grid.innerHTML = "";
+
+    const deTiles = shuffle(group.words.map(w => ({ kind: "de", value: w.de, pair: w.zh })));
+    const zhTiles = shuffle(group.words.map(w => ({ kind: "zh", value: w.zh, pair: w.de })));
+
+    for (let i = 0; i < deTiles.length; i++) {
+      grid.appendChild(makeTile(deTiles[i]));
+      grid.appendChild(makeTile(zhTiles[i]));
+    }
+
+    document.getElementById("test-result").classList.add("hidden");
+    document.getElementById("test-result").innerHTML = "";
+    document.getElementById("submit-test").disabled = true;
+    document.getElementById("submit-test").textContent = "提交答案";
+
+    showPage("test-exercise");
+    resetTimer();
+    startTimer();
+  }
+
+  function makeTile(data) {
+    const el = document.createElement("div");
+    el.className = "match-tile";
+    el.dataset.kind = data.kind;
+    el.dataset.value = data.value;
+    el.dataset.pair = data.pair;
+    el.textContent = data.value;
+    el.addEventListener("click", () => onTileClick(el));
+    return el;
+  }
+
+  function nextPaletteIndex() {
+    for (let i = 0; i < PAIR_PALETTE.length; i++) {
+      if (!usedPaletteIndices.has(i)) return i;
+    }
+    return 0;
+  }
+
+  function applyPairStyle(tile, paletteIndex, pairNum) {
+    const c = PAIR_PALETTE[paletteIndex];
+    tile.style.setProperty("--pair-bg", c.bg);
+    tile.style.setProperty("--pair-border", c.border);
+    tile.style.setProperty("--pair-border-dark", c.borderDark);
+    tile.style.setProperty("--pair-text", c.text);
+    tile.dataset.pairNum = pairNum;
+    tile.classList.add("paired");
+  }
+
+  function clearPairStyle(tile) {
+    tile.style.removeProperty("--pair-bg");
+    tile.style.removeProperty("--pair-border");
+    tile.style.removeProperty("--pair-border-dark");
+    tile.style.removeProperty("--pair-text");
+    delete tile.dataset.pairNum;
+    tile.classList.remove("paired");
+  }
+
+  function findPairOf(tile) {
+    return pairs.find(p => p.de === tile || p.zh === tile);
+  }
+
+  function breakPair(p) {
+    clearPairStyle(p.de);
+    clearPairStyle(p.zh);
+    usedPaletteIndices.delete(p.paletteIndex);
+    pairs = pairs.filter(x => x !== p);
+    renumberPairs();
+    updateMatchedStat();
+  }
+
+  function renumberPairs() {
+    pairs.forEach((p, i) => {
+      p.de.dataset.pairNum = i + 1;
+      p.zh.dataset.pairNum = i + 1;
+    });
+  }
+
+  function updateMatchedStat() {
+    document.getElementById("stat-matched").textContent = pairs.length;
+    const submitBtn = document.getElementById("submit-test");
+    submitBtn.disabled = (pairs.length !== testGroup.words.length) || testSubmitted;
+  }
+
+  function onTileClick(tile) {
+    if (testSubmitted) return;
+
+    // If this tile is already in a pair, break it (and clear any selection)
+    const existing = findPairOf(tile);
+    if (existing) {
+      if (selectedTile) {
+        selectedTile.classList.remove("selected");
+        selectedTile = null;
+      }
+      breakPair(existing);
+      return;
+    }
+
+    if (!selectedTile) {
+      tile.classList.add("selected");
+      selectedTile = tile;
+      return;
+    }
+
+    if (selectedTile === tile) {
+      tile.classList.remove("selected");
+      selectedTile = null;
+      return;
+    }
+
+    if (selectedTile.dataset.kind === tile.dataset.kind) {
+      selectedTile.classList.remove("selected");
+      tile.classList.add("selected");
+      selectedTile = tile;
+      return;
+    }
+
+    // Different columns — form a pair (no evaluation yet)
+    const deTile = selectedTile.dataset.kind === "de" ? selectedTile : tile;
+    const zhTile = selectedTile.dataset.kind === "zh" ? selectedTile : tile;
+    selectedTile.classList.remove("selected");
+    selectedTile = null;
+
+    const paletteIndex = nextPaletteIndex();
+    usedPaletteIndices.add(paletteIndex);
+    const pairNum = pairs.length + 1;
+    pairs.push({ de: deTile, zh: zhTile, paletteIndex });
+    applyPairStyle(deTile, paletteIndex, pairNum);
+    applyPairStyle(zhTile, paletteIndex, pairNum);
+    updateMatchedStat();
+  }
+
+  function submitTest() {
+    if (testSubmitted || pairs.length !== testGroup.words.length) return;
+    testSubmitted = true;
+    stopTimer();
+
+    let correctCount = 0;
+    pairs.forEach(p => {
+      const isCorrect = p.de.dataset.pair === p.zh.dataset.value;
+      // Strip pair styling so green/red shows cleanly
+      clearPairStyle(p.de);
+      clearPairStyle(p.zh);
+      if (isCorrect) {
+        p.de.classList.add("correct");
+        p.zh.classList.add("correct");
+        correctCount++;
+      } else {
+        p.de.classList.add("wrong");
+        p.zh.classList.add("wrong");
+      }
+      p.de.classList.add("locked");
+      p.zh.classList.add("locked");
+    });
+
+    const total = testGroup.words.length;
+    const pct = Math.round(correctCount / total * 100);
+    const result = document.getElementById("test-result");
+    result.classList.remove("hidden");
+    result.classList.toggle("notperfect", correctCount !== total);
+    result.innerHTML = `
+      <div class="score">${correctCount} / ${total}</div>
+      <div class="accuracy">正确率 ${pct}%${correctCount === total ? ' 🎉 全部正确！' : ''}</div>
+      <div class="meta">用时 ${fmtTime(timerSeconds)}</div>
+      <button class="restart" id="restart-test">再测一次</button>
+    `;
+    document.getElementById("submit-test").disabled = true;
+    document.getElementById("submit-test").textContent = "已提交";
+    document.getElementById("restart-test").onclick = () => openTest(testGroup);
+  }
+
+  document.getElementById("submit-test").onclick = submitTest;
+  document.getElementById("reset-test").onclick = () => {
+    if (testGroup) openTest(testGroup);
+  };
+
+  // ----- Multiple choice -----
+  let spellGroup = null;
+  let spellAnswered = false;
+
+  const spellGerman = document.getElementById("spell-german");
+  const spellFeedback = document.getElementById("spell-feedback");
+  const choiceList = document.getElementById("choice-list");
+
+  function openSpell(group) {
+    spellGroup = group;
+    document.getElementById("spell-title").textContent = `第 ${group.id} 组 — 选择题练习`;
+    showPage("spell-exercise");
+    resetTimer();
+    startTimer();
+    renderChoiceQuestion();
+  }
+
+  function renderChoiceQuestion() {
+    spellAnswered = false;
+    const target = spellGroup.words[Math.floor(Math.random() * spellGroup.words.length)];
+    spellGerman.textContent = target.de;
+    spellGerman.dataset.answer = target.zh;
+
+    spellFeedback.textContent = "";
+    spellFeedback.className = "spell-feedback";
+
+    choiceList.innerHTML = "";
+    shuffle(spellGroup.words).forEach(w => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.textContent = w.zh;
+      btn.dataset.value = w.zh;
+      btn.onclick = () => onChoiceClick(btn);
+      choiceList.appendChild(btn);
+    });
+  }
+
+  function onChoiceClick(btn) {
+    if (spellAnswered) return;
+    spellAnswered = true;
+    const correct = spellGerman.dataset.answer;
+    const buttons = choiceList.querySelectorAll(".choice-btn");
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.value === correct) b.classList.add("correct");
+    });
+    if (btn.dataset.value === correct) {
+      spellFeedback.className = "spell-feedback correct";
+      spellFeedback.textContent = "✓ 回答正确！";
+    } else {
+      btn.classList.add("wrong");
+      spellFeedback.className = "spell-feedback wrong";
+      spellFeedback.innerHTML = `✗ 答错了，正确答案是 <span class="answer">${correct}</span>`;
+    }
+  }
+
+
+  // Initial
+  showPage("home");
+</script>
+
+</body>
+</html>
